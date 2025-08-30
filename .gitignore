@@ -1,0 +1,19 @@
+# Rust
+target/
+Cargo.lock
+
+# Docker volumes (local data)
+influxdb-data/
+grafana-data/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
