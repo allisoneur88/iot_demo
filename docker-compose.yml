@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  influxdb:
+    image: influxdb:1.8
+    container_name: influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      - INFLUXDB_DB=iot_demo
+      - INFLUXDB_ADMIN_ENABLED=true
+    volumes:
+      - influxdb-data:/var/lib/influxdb
+
+  grafana:
+    image: grafana/grafana:9.5.2
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      - ./grafana/provisioning:/etc/lib/grafana/provisioning
+    depends_on:
+      - influxdb
+
+  publisher:
+    build: ./publisher
+    container_name: publisher
+    depends_on:
+      - mosquitto
+
+  processor:
+    build: ./processor
+    container_name: processor
+    depends_on:
+      - mosquitto
+      - influxdb
+
+volumes:
+  influxdb-data:
+  grafana-data:
